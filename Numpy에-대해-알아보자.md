@@ -357,6 +357,7 @@ a.shape -> (3, 3)
 
 ### 부울 배열로 작업하기
 * **요소 개수 세기**
+
 ![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/38.png)
 
 ![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/39.png)
