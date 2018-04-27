@@ -156,3 +156,190 @@ default로 axis=0인데 합칠때 1차원으로 합치고 싶으면 n-1, 2차원
 
 `hsplit(arr, [수직으로 나눌 경계선 좌표])`
 
+## NumPy 배열 연산 - 유니버셜 함수
+Numpy는 데이터 배열을 사용하여 최적화된 연산을 위한 쉽고 유연한 인터페이스를 제공한다.
+
+이 연산을 빠르게 만드는 핵심은 벡터화 연산을 사용하는 것인데. 일반적으로 Numpy의 유니버셜 함수를 통해 구현된다.
+
+### 루프는 느리다
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+백만 번 연산하고 그 결과를 저장하는데 수 초가 걸리다. 휴대전화의 처리 속도도 초당 수십억의 수치 연산(Giga-FLOPS)로 측정되는 상황에서 이것은 터무니 없을 정도로 느려보인다. 이것은 연산 자체에 문제가 있는 것이 아닌 CPython이 루프의 사이클마다 수행해야 하는 타입 확인과 함수 디스패치가 발생하기 때문이다.
+
+### UFuncs
+Numpy는 여러 종류의 연산에 대해 이러한 종류의 정적 타입 체계를 가진 컴파일된 루틴에 편리한 인터페이스를 제공한다. 이를 벡터화 연산이라 한다. 벡터화 연산은 간단히 배열에 연산을 수행해 각 요소에 적용함으로써 수행할 수 있다. 이 벡터화 방식은 루프를 Numpy의 기저를 이루는 컴파일 계층으로 밀어 넣음으로써 훨씬 빠르게 수행 되도록 설계했다.
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+s 단위가 ms 단위로 바뀌는걸 눈으로 볼 수 있다.
+
+유니버셜 함수는 매우 유연하여 배열간의 연산, 다 차원 배열의 연산도 가능하다.
+
+### 배열의 산술 연산
+파이썬의 기본 산술 연산자를 사용하기 때문에 자연스럽게 표준 덧셈, 뺄셈, 곱셈, 나눗셈 모두 사용할 수 있다.
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+이외에도 **, %, // 가 있다.
+
+이는 사용상 편의를 위해 Numpy에 내장된 특정 함수를 감싼 것이다.
+
+| Operator | Equivalent ufunc  | Description                           |
+| -------- | ----------------- | ------------------------------------- |
+| `+`      | `np.add`          | Addition (e.g., `1 + 1 = 2`)          |
+| `-`      | `np.subtract`     | Subtraction (e.g., `3 - 2 = 1`)       |
+| `-`      | `np.negative`     | Unary negation (e.g., `-2`)           |
+| `*`      | `np.multiply`     | Multiplication (e.g., `2 * 3 = 6`)    |
+| `/`      | `np.divide`       | Division (e.g., `3 / 2 = 1.5`)        |
+| `//`     | `np.floor_divide` | Floor division (e.g., `3 // 2 = 1`)   |
+| `**`     | `np.power`        | Exponentiation (e.g., `2 ** 3 = 8`)   |
+| `%`      | `np.mod`          | Modulus/remainder (e.g., `9 % 4 = 1`) |
+
+### 절댓값 함수
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+absolute의 별칭인 abs로 사용이 가능하다.
+
+복소수 데이터도 처리 가능하며 이 경우 절대 값은 크기를 반환한다.
+
+### 삼각함수
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+np.linespace(시작값, 끝값, 원소수) // 시작값~끝값을 n-1간격으로 n개의 원소 배열을 만들어 반환한다.
+
+### 지수와 로그
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+np.expm1(x), np.log1p(x) 처럼 매우 작은 입력값의 정확도를 유지하고자 할 때 쓰는 함수도 있다.
+
+이 함수들은 x가 매우 작을때 np.log, np.exp를 사용했을 때보다 더 정확한 값을 내놓는다.
+
+### 특화된 유니버셜 함수
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+ufunc의 서브 모듈인 scipy.special이 있는데 잘 알려지지 않은 수학 함수를 사용하여 데이터를 계산할 수 있다.
+
+### 고급 Ufunc 기능
+* **출력 지정**
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+* **집계**
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+reduce 메서드는 결과가 하나 남을 때까지 해당 연산을 배열 요소에서 반복해서 적용한다.
+
+첫번째 결과는 1 + 2 + 3 + 4 + 5 = 15 이다.
+
+만약 reduce 연산을 할때의 모든 결과 값을 저장하고 싶다면 accumulate를 사용 하면 된다.
+
+* **외적 산출물(Outer products)**
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+outer 메서드를 이용해 서로 다른 두 입력 값의 모든 상에 대한 출력값을 계산 할 수 있다.
+
+## 집계: 최소값, 최대값, 그리고 그 사이의 모든 것
+
+### 배열의 값의 합 구하기
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+sum 함수, 역시나 numpy에 내장된 함수가 더 빠르다.
+
+또한 np.sum은 다중 배열 차원을 인지한다.
+
+### 최소값과 최대값
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+### 다차원 집계
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+axis 값이 k이라 했을때 n차원에서 n-k 에서 해당 연산을 지원함 (ex. 2차원에서 min 함수 사용할때 axis=0 : 각 열에 대한 최솟값 반환, axis=1 : 각 해에 대한 최솟값 반환)
+
+| Function Name   | NaN-safe Version   | Description                               |
+| --------------- | ------------------ | ----------------------------------------- |
+| `np.sum`        | `np.nansum`        | Compute sum of elements                   |
+| `np.prod`       | `np.nanprod`       | Compute product of elements               |
+| `np.mean`       | `np.nanmean`       | Compute mean of elements                  |
+| `np.std`        | `np.nanstd`        | Compute standard deviation                |
+| `np.var`        | `np.nanvar`        | Compute variance                          |
+| `np.min`        | `np.nanmin`        | Find minimum value                        |
+| `np.max`        | `np.nanmax`        | Find maximum value                        |
+| `np.argmin`     | `np.nanargmin`     | Find index of minimum value               |
+| `np.argmax`     | `np.nanargmax`     | Find index of maximum value               |
+| `np.median`     | `np.nanmedian`     | Compute median of elements                |
+| `np.percentile` | `np.nanpercentile` | Compute rank-based statistics of elements |
+| `np.any`        | N/A                | Evaluate whether any elements are true    |
+| `np.all`        | N/A                | Evaluate whether all elements are true    |
+
+## 배열 연산 - 브로드 캐스팅
+느린 루프를 제거하기 위해 벡터화하는 Numpy 유니버셜 함수 사용법을 알아 봤다. 벡터화 연산의 또 다른 방법은 Numpy의 브로드캐스팅 기능을 사용하는 것이다. 브로드캐스팅은 단지 다른 크기의 배열에 이항 유니버셜 함수(덧셈, 뺄셈, 곱셈 등)을 적용하기 위한 규칙의 집합일 뿐이다.
+
+### 브로드캐스팅 소개
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+a + 5 에서 값 5를 배열 [5, 5, 5]로 확장하거나 복제하고 그 결과를 더하는 연산이 된다.
+
+마찬가지로 1차원 배열인 a가 2차원 배열로 확장되어 M과 연산이 된다.
+
+마지막으로 3 * 1 행렬과 1 * 3 행렬의 연산이 브로드캐스팅을 통해 3 * 3 결과로 나오는걸 알 수 있다.
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+### 브로드캐스팅 규칙
+규칙 1 : 두 배열의 차원 수가 다르면 더 작은 수의 차원을 가진 배열 형상의 앞쪽(왼쪽)을 1로 채운다.
+
+규칙 2 : 두 배열의 형상이 어떤 차원에서도 일치하지 않는다면 해당 차원의 형상이 1인 배열이 다른 형상과 일치하도록 늘어난다.
+
+규칙 3 : 임의의 차원에서 크기가 일치하지 않고 1도 아니라면 오류가 발생한다
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+```
+두 배열 2차원 배열과 1차원 배열이다.
+
+M.shape = (2, 3)
+a.shape = (3,)
+규칙 1에 따라 배열 a가 더 작은 차원을 가지므로 왼쪽을 1로 채운다.
+
+M.shape -> (2, 3)
+a.shape -> (1, 3)
+규칙 2에 따라 첫 번째 차원이 일치하지 않으므로 이 차원이 일치하도록 늘린다
+M.shape -> (2, 3)
+a.shape -> (2, 3)
+```
+```
+a.shape = (3, 1)
+b.shape = (3,)
+첫번째 룰에 따라 b의 왼쪽에 1을 채운다
+
+a.shape -> (3, 1)
+b.shape -> (1, 3)
+두번째 룰에 따라 a의 두번째, b의 두번째를 패딩시켜준다.
+
+a.shape -> (3, 3)
+b.shape -> (3, 3)
+```
+
+![1.png](https://github.com/ghdic/IT-Study/blob/master/Image/Python/Numpy/18.png)
+
+```
+M.shape = (3, 2)
+a.shape = (3,)
+첫번째 규칙 a의 왼쪽에 1을 추가한다.
+
+M.shape -> (3, 2)
+a.shape -> (1, 3)
+두번째 규칙 a의 첫번째를 패딩시켜준다.
+
+M.shape -> (3, 2)
+a.shape -> (3, 3)
+세번째 규칙에 따라 최종 형상이 서로 일치하지 않으므로 이 두 배열은 호환되지 않으며 오류를 발생한다.
+```
+
+이러한 오류를 해결하기 위해 np.newaxis 키워드로 배열을 재구성하는 방법이 있다.
+
+## 비교, 마스크, 부울 로직
